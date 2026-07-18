@@ -1,0 +1,56 @@
+# Render Blueprint — Maintenance Backend + PostgreSQL Database
+# Docs: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: maintenance-db
+    plan: free
+    databaseName: maintenance_db
+    user: maintenance_user
+    region: oregon
+
+services:
+  - type: web
+    name: maintenance-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /actuator/health
+
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+
+      # Database — populated from the database defined above
+      - key: DB_HOST
+        fromDatabase:
+          name: maintenance-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: maintenance-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: maintenance-db
+          property: database
+      - key: DATABASE_USER
+        fromDatabase:
+          name: maintenance-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: maintenance-db
+          property: password
+
+      # JWT — Render generates a secure random value automatically
+      - key: JWT_SECRET
+        generateValue: true
+
+      # CORS — set to your deployed frontend URL
+      - key: CORS_ORIGINS
+        value: https://maintenance-frontend-yt8v.onrender.com
+
+      # Upload directory (ephemeral on free tier — files are cleared on restart)
+      - key: UPLOAD_DIR
+        value: /app/uploads

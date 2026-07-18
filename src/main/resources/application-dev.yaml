@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/maintenance_db
+    username: maintenance_user
+    password: maintenance_pass
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 2
+
+  jpa:
+    show-sql: true
+    open-in-view: false
+
+logging:
+  level:
+    com.eguolo.maintenance: DEBUG
+    org.springframework.security: DEBUG
+    org.flywaydb: DEBUG
